@@ -10,6 +10,16 @@
       "referredBy": "1361981692",
       "joinedAt": "2026-03-24T16:01:59.435Z"
     },
+    "766704496": {
+      "chatId": "766704496",
+      "username": "son8686",
+      "firstName": "No",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:28:28.730Z"
+    },
     "809119229": {
       "chatId": "809119229",
       "username": "namduong187",
@@ -19,6 +29,16 @@
       "referrals": [],
       "referredBy": "1361981692",
       "joinedAt": "2026-03-24T16:11:04.405Z"
+    },
+    "905581193": {
+      "chatId": "905581193",
+      "username": "vivu126",
+      "firstName": "Vu",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:29:12.321Z"
     },
     "962293114": {
       "chatId": "962293114",
@@ -54,7 +74,7 @@
       "chatId": "1361981692",
       "username": "oshioxi1101",
       "firstName": "Oshi",
-      "points": 11,
+      "points": 15,
       "proxy": "118.70.171.107:19028:nemark:quanghacute1",
       "referrals": [
         {
@@ -128,6 +148,30 @@
           "username": "lithamburger",
           "name": "Mint",
           "date": "2026-03-24T16:22:27.085Z"
+        },
+        {
+          "userId": "766704496",
+          "username": "son8686",
+          "name": "No",
+          "date": "2026-03-24T16:28:28.730Z"
+        },
+        {
+          "userId": "905581193",
+          "username": "vivu126",
+          "name": "Vu",
+          "date": "2026-03-24T16:29:12.321Z"
+        },
+        {
+          "userId": "8586315730",
+          "username": "buivanhoa123",
+          "name": "Bùi Văn",
+          "date": "2026-03-24T16:30:47.109Z"
+        },
+        {
+          "userId": "1872691005",
+          "username": "nong2k",
+          "name": "Nong",
+          "date": "2026-03-24T16:32:15.376Z"
         }
       ],
       "referredBy": null,
@@ -147,8 +191,8 @@
       "chatId": "1816668880",
       "username": "anhmiten",
       "firstName": "Anh",
-      "points": 1,
-      "proxy": "",
+      "points": 0,
+      "proxy": "142.111.67.146:5611:ubcvewdh:bjcj1645ucv7",
       "referrals": [
         {
           "userId": "7788104053",
@@ -179,6 +223,16 @@
       "referrals": [],
       "referredBy": "1361981692",
       "joinedAt": "2026-03-24T16:14:22.341Z"
+    },
+    "1872691005": {
+      "chatId": "1872691005",
+      "username": "nong2k",
+      "firstName": "Nong",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:32:15.376Z"
     },
     "2007171958": {
       "chatId": "2007171958",
@@ -239,11 +293,21 @@
       "referrals": [],
       "referredBy": "1361981692",
       "joinedAt": "2026-03-24T16:22:27.085Z"
+    },
+    "8586315730": {
+      "chatId": "8586315730",
+      "username": "buivanhoa123",
+      "firstName": "Bùi Văn",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:30:47.108Z"
     }
   },
   "redemptions": [],
   "stats": {
-    "totalReferrals": 13,
+    "totalReferrals": 17,
     "totalRedemptions": 0
   }
 }

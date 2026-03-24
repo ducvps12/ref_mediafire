@@ -8,6 +8,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { runBuffRef, stopCurrentTask } from "./ref.js";
 import { autoBuffAllAccounts, stopAutoBuff, getAutoBuffStatus } from "./auto-buff.js";
+import { createDepositCode, getBalance, getTransactionHistory, createWithdrawal, processWithdrawal, startATMPolling, ATM_CONFIG, formatMoney } from "./atm-system.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -124,6 +125,36 @@ export function startTelegramBot() {
     const bot = new TelegramBot(BOT_TOKEN, { polling: true });
     console.log("🤖 Telegram Bot @mediafire50gb_bot started!");
     console.log("🔑 Admin login: /login admin2024");
+
+    // Start ATM polling — auto detect deposits
+    startATMPolling((deposit) => {
+        // Notify user when deposit matched
+        bot.sendMessage(deposit.userId,
+            `✅ *NẠP TIỀN THÀNH CÔNG!*\n\n` +
+            `💰 Số tiền: *${formatMoney(deposit.amount)}*\n` +
+            `💸 Phí ${ATM_CONFIG.feePercent}%: *-${formatMoney(deposit.fee)}*\n` +
+            `✅ Thực nhận: *${formatMoney(deposit.credited)}*\n\n` +
+            `🏦 Mã nạp: \`${deposit.code}\`\n` +
+            `👤 Người gửi: ${deposit.senderName}\n\n` +
+            `💎 Số dư hiện tại: *${formatMoney(getBalance(deposit.userId))}*\n\n` +
+            `Gõ /sodu để xem số dư\nGõ /rutien để rút tiền`,
+            { parse_mode: "Markdown" }
+        ).catch(() => {});
+
+        // Notify admins
+        ADMIN_IDS.forEach(adminId => {
+            bot.sendMessage(adminId,
+                `🏧 *DEPOSIT DETECTED!*\n\n` +
+                `👤 User: ${deposit.firstName} (@${deposit.username || deposit.userId})\n` +
+                `💰 Amount: ${formatMoney(deposit.amount)}\n` +
+                `💸 Fee: ${formatMoney(deposit.fee)}\n` +
+                `✅ Credited: ${formatMoney(deposit.credited)}\n` +
+                `🏦 Code: \`${deposit.code}\`\n` +
+                `📝 Bank desc: ${deposit.bankDescription}`,
+                { parse_mode: "Markdown" }
+            ).catch(() => {});
+        });
+    });
 
     // ---- /start ----
     bot.onText(/\/start(.*)/, (msg, match) => {
@@ -350,7 +381,13 @@ Gõ /help để xem danh sách lệnh\nGõ /donate để ủng hộ shop 🧡`;
             `🔹 /points — Xem điểm & lịch sử mời\n` +
             `🔹 /redeem — Đổi điểm lấy voucher\n` +
             `🔹 /links — Xem tất cả link PR\n` +
+            `🔹 /donate — Ủng hộ shop\n` +
             `🔹 /help — Xem hướng dẫn này\n\n` +
+            `🏧 *AUTO ATM (Nhận tiền hộ):*\n` +
+            `🔹 /naptien — Nạp tiền vào tài khoản\n` +
+            `🔹 /sodu — Xem số dư\n` +
+            `🔹 /lichsu — Lịch sử giao dịch\n` +
+            `🔹 /rutien — Rút tiền về ngân hàng\n\n` +
             `📌 *Cách kiếm điểm:*\n` +
             `1️⃣ Gõ /start để nhận link giới thiệu\n` +
             `2️⃣ Gửi link cho bạn bè\n` +
@@ -821,6 +858,245 @@ Gõ /help để xem danh sách lệnh\nGõ /donate để ủng hộ shop 🧡`;
         }
     });
 
+    // ===== ATM SYSTEM COMMANDS =====
+
+    // ---- /naptien ----
+    bot.onText(/\/naptien/, (msg) => {
+        const chatId = msg.chat.id;
+        const deposit = createDepositCode(String(chatId), msg.from.username || "", msg.from.first_name || "");
+
+        bot.sendMessage(chatId,
+            `🏧 *NẠP TIỀN TỰ ĐỘNG — Auto ATM*\n\n` +
+            `━━━━━━━━━━━━━━━━━━\n` +
+            `🏦 *Thông tin chuyển khoản:*\n\n` +
+            `   Ngân hàng: *${ATM_CONFIG.bankName}*\n` +
+            `   Số tài khoản: *${ATM_CONFIG.bankAccount}*\n` +
+            `   Chủ TK: *${ATM_CONFIG.accountName}*\n\n` +
+            `📝 *Nội dung CK (BẮT BUỘC):*\n` +
+            `   \`${deposit.code}\`\n\n` +
+            `━━━━━━━━━━━━━━━━━━\n` +
+            `💸 *Phí dịch vụ:* ${ATM_CONFIG.feePercent}%/giao dịch\n` +
+            `💰 *Tối thiểu:* ${formatMoney(ATM_CONFIG.minDeposit)}\n` +
+            `💰 *Tối đa:* ${formatMoney(ATM_CONFIG.maxDeposit)}\n\n` +
+            `⏰ *Mã hết hạn sau:* 30 phút\n` +
+            `🔄 Bot tự động kiểm tra mỗi 30 giây\n\n` +
+            `━━━━━━━━━━━━━━━━━━\n` +
+            `⚠️ *LƯU Ý QUAN TRỌNG:*\n` +
+            `• Ghi đúng nội dung CK: \`${deposit.code}\`\n` +
+            `• Ghi sai → không nhận được tiền!\n` +
+            `• Bot sẽ tự thông báo khi nhận được tiền\n\n` +
+            `VD: Chuyển 100,000đ\n` +
+            `→ Phí 10%: 10,000đ\n` +
+            `→ Thực nhận: *90,000đ*`,
+            {
+                parse_mode: "Markdown",
+                reply_markup: {
+                    inline_keyboard: [
+                        [{ text: `📋 Copy mã: ${deposit.code}`, callback_data: `copy_atm_${deposit.code}` }],
+                        [{ text: "💎 Xem số dư", callback_data: "atm_balance" }, { text: "📜 Lịch sử GD", callback_data: "atm_history" }]
+                    ]
+                }
+            }
+        );
+    });
+
+    // ---- /sodu ----
+    bot.onText(/\/sodu/, (msg) => {
+        const chatId = msg.chat.id;
+        const balance = getBalance(String(chatId));
+        const history = getTransactionHistory(String(chatId));
+
+        const recentDeposits = history.deposits.slice(-3);
+        let depositList = "";
+        if (recentDeposits.length > 0) {
+            depositList = "\n\n📥 *Nạp gần đây:*\n" +
+                recentDeposits.map(d =>
+                    `  • ${formatMoney(d.amount)} → +${formatMoney(d.credited)} (${new Date(d.matchedAt).toLocaleDateString("vi-VN")})`
+                ).join("\n");
+        }
+
+        bot.sendMessage(chatId,
+            `💎 *SỐ DƯ TÀI KHOẢN*\n\n` +
+            `💰 Số dư: *${formatMoney(balance)}*\n` +
+            `📥 Tổng nạp: *${history.deposits.length}* lần\n` +
+            `📤 Tổng rút: *${history.withdrawals.length}* lần` +
+            depositList +
+            `\n\n📜 Gõ /lichsu để xem chi tiết\n💸 Gõ /rutien để rút tiền\n🏧 Gõ /naptien để nạp thêm`,
+            { parse_mode: "Markdown" }
+        );
+    });
+
+    // ---- /lichsu ----
+    bot.onText(/\/lichsu/, (msg) => {
+        const chatId = msg.chat.id;
+        const history = getTransactionHistory(String(chatId));
+
+        let text = `📜 *LỊCH SỬ GIAO DỊCH*\n\n`;
+
+        if (history.deposits.length === 0 && history.withdrawals.length === 0) {
+            text += `Chưa có giao dịch nào.\nGõ /naptien để bắt đầu!`;
+        } else {
+            if (history.deposits.length > 0) {
+                text += `📥 *NẠP TIỀN:*\n`;
+                history.deposits.slice(-10).forEach((d, i) => {
+                    const date = new Date(d.matchedAt).toLocaleDateString("vi-VN");
+                    text += `${i + 1}. ${formatMoney(d.amount)} → +${formatMoney(d.credited)} (phí ${formatMoney(d.fee)}) — ${date}\n`;
+                });
+            }
+
+            if (history.withdrawals.length > 0) {
+                text += `\n📤 *RÚT TIỀN:*\n`;
+                history.withdrawals.slice(-10).forEach((w, i) => {
+                    const date = new Date(w.createdAt).toLocaleDateString("vi-VN");
+                    const statusIcon = w.status === "completed" ? "✅" : w.status === "rejected" ? "❌" : "⏳";
+                    text += `${i + 1}. ${formatMoney(w.amount)} ${statusIcon} ${w.status} — ${date}\n`;
+                });
+            }
+
+            text += `\n💎 Số dư: *${formatMoney(getBalance(String(chatId)))}*`;
+        }
+
+        bot.sendMessage(chatId, text, { parse_mode: "Markdown" });
+    });
+
+    // ---- /rutien <số tiền> <stk> <ngân hàng> <tên chủ TK> ----
+    bot.onText(/\/rutien(.*)/, (msg, match) => {
+        const chatId = msg.chat.id;
+        const args = (match[1] || "").trim();
+
+        if (!args) {
+            const balance = getBalance(String(chatId));
+            bot.sendMessage(chatId,
+                `💸 *RÚT TIỀN*\n\n` +
+                `💎 Số dư hiện tại: *${formatMoney(balance)}*\n\n` +
+                `📝 *Cú pháp:*\n` +
+                `\`/rutien [số tiền] [STK] [ngân hàng] [tên chủ TK]\`\n\n` +
+                `*Ví dụ:*\n` +
+                `\`/rutien 100000 0123456789 Vietcombank Nguyen Van A\`\n\n` +
+                `⚠️ Tối thiểu: ${formatMoney(50000)}\n` +
+                `⏳ Admin sẽ xử lý trong vòng 1-24h`,
+                { parse_mode: "Markdown" }
+            );
+            return;
+        }
+
+        const parts = args.split(/\s+/);
+        if (parts.length < 4) {
+            bot.sendMessage(chatId, `❌ Thiếu thông tin!\n\nCú pháp: \`/rutien [số tiền] [STK] [ngân hàng] [tên chủ TK]\`\nVD: \`/rutien 100000 0123456789 Vietcombank Nguyen Van A\``, { parse_mode: "Markdown" });
+            return;
+        }
+
+        const amount = parseInt(parts[0]);
+        if (isNaN(amount) || amount <= 0) {
+            bot.sendMessage(chatId, `❌ Số tiền không hợp lệ!`);
+            return;
+        }
+
+        const bankInfo = {
+            stk: parts[1],
+            bank: parts[2],
+            name: parts.slice(3).join(" "),
+        };
+
+        const result = createWithdrawal(String(chatId), msg.from.username || "", amount, bankInfo);
+
+        if (!result.success) {
+            bot.sendMessage(chatId, `❌ *Lỗi:* ${result.error}\n\n💎 Số dư: *${formatMoney(getBalance(String(chatId)))}*`, { parse_mode: "Markdown" });
+            return;
+        }
+
+        bot.sendMessage(chatId,
+            `✅ *ĐÃ TẠO LỆNH RÚT TIỀN!*\n\n` +
+            `💰 Số tiền: *${formatMoney(amount)}*\n` +
+            `🏦 STK: \`${bankInfo.stk}\`\n` +
+            `🏛 Ngân hàng: *${bankInfo.bank}*\n` +
+            `👤 Chủ TK: *${bankInfo.name}*\n\n` +
+            `💎 Số dư còn lại: *${formatMoney(result.newBalance)}*\n\n` +
+            `⏳ Admin sẽ xử lý trong vòng 1-24h\n` +
+            `📜 Gõ /lichsu để theo dõi`,
+            { parse_mode: "Markdown" }
+        );
+
+        // Notify admins
+        ADMIN_IDS.forEach(adminId => {
+            bot.sendMessage(adminId,
+                `🔔 *YÊU CẦU RÚT TIỀN MỚI!*\n\n` +
+                `👤 User: ${msg.from.first_name} (@${msg.from.username || chatId})\n` +
+                `💰 Số tiền: *${formatMoney(amount)}*\n` +
+                `🏦 STK: \`${bankInfo.stk}\`\n` +
+                `🏛 Ngân hàng: *${bankInfo.bank}*\n` +
+                `👤 Chủ TK: *${bankInfo.name}*\n` +
+                `📋 ID: \`${result.withdrawal.id}\`\n\n` +
+                `Gõ:\n` +
+                `\`/duyetrut ${result.withdrawal.id} ok\` → Duyệt\n` +
+                `\`/duyetrut ${result.withdrawal.id} reject\` → Từ chối`,
+                { parse_mode: "Markdown" }
+            ).catch(() => {});
+        });
+    });
+
+    // ---- /duyetrut <id> <ok|reject> [ghi chú] (admin) ----
+    bot.onText(/\/duyetrut\s+(\S+)\s+(ok|reject)(.*)?/, (msg, match) => {
+        const chatId = msg.chat.id;
+        if (!ADMIN_IDS.includes(chatId)) {
+            bot.sendMessage(chatId, "⛔ Chỉ admin.");
+            return;
+        }
+
+        const wId = match[1];
+        const action = match[2] === "ok" ? "approve" : "reject";
+        const note = (match[3] || "").trim();
+
+        const result = processWithdrawal(wId, action, note);
+        if (!result.success) {
+            bot.sendMessage(chatId, `❌ ${result.error}`);
+            return;
+        }
+
+        const w = result.withdrawal;
+        const statusText = action === "approve" ? "✅ ĐÃ DUYỆT" : "❌ ĐÃ TỪ CHỐI";
+
+        bot.sendMessage(chatId,
+            `${statusText}\n\n` +
+            `💰 ${formatMoney(w.amount)} → @${w.username || w.userId}\n` +
+            `${note ? `📝 Ghi chú: ${note}` : ""}`,
+            { parse_mode: "Markdown" }
+        );
+
+        // Notify user
+        const userMsg = action === "approve"
+            ? `✅ *LỆNH RÚT TIỀN ĐÃ DUYỆT!*\n\n💰 Số tiền: *${formatMoney(w.amount)}*\n🏦 ${w.bankInfo.bank} — ${w.bankInfo.stk}\n\nTiền sẽ được chuyển sớm!${note ? "\n📝 " + note : ""}`
+            : `❌ *LỆNH RÚT TIỀN BỊ TỪ CHỐI*\n\n💰 Số tiền: *${formatMoney(w.amount)}* đã được hoàn lại\n💎 Số dư: *${formatMoney(getBalance(w.userId))}*${note ? "\n📝 Lý do: " + note : ""}`;
+
+        bot.sendMessage(w.userId, userMsg, { parse_mode: "Markdown" }).catch(() => {});
+    });
+
+    // ---- /atmstats (admin) ----
+    bot.onText(/\/atmstats/, async (msg) => {
+        const chatId = msg.chat.id;
+        if (!ADMIN_IDS.includes(chatId)) {
+            bot.sendMessage(chatId, "⛔ Chỉ admin.");
+            return;
+        }
+
+        const stats = (await import("./atm-system.js")).getATMStats();
+
+        bot.sendMessage(chatId,
+            `🏧 *ATM DASHBOARD*\n\n` +
+            `💰 Tổng nạp: *${stats.totalDeposits}* lần — *${formatMoney(stats.totalAmount)}*\n` +
+            `💸 Tổng phí: *${formatMoney(stats.totalFee)}*\n` +
+            `📤 Tổng rút: *${stats.totalWithdrawals}* lần\n\n` +
+            `⏳ Đang chờ nạp: *${stats.pendingDeposits}*\n` +
+            `⏳ Đang chờ rút: *${stats.pendingWithdrawals}*\n` +
+            `👥 Users có số dư: *${stats.totalUsers}*\n` +
+            `💎 Tổng số dư: *${formatMoney(stats.totalBalance)}*`,
+            { parse_mode: "Markdown" }
+        );
+    });
+
+    // ---- ATM callback queries ----
+    // (will be handled in existing callback_query handler)
+
     // ---- /donate ----
     bot.onText(/\/donate/, (msg) => {
         const chatId = msg.chat.id;
@@ -901,6 +1177,23 @@ Gõ /help để xem danh sách lệnh\nGõ /donate để ủng hộ shop 🧡`;
             bot.answerCallbackQuery(query.id);
         }
 
+        // ATM callbacks
+        if (action.startsWith("copy_atm_")) {
+            const code = action.replace("copy_atm_", "");
+            bot.sendMessage(chatId, `📋 Mã nạp tiền:\n\n\`${code}\`\n\n🏦 STK: \`${ATM_CONFIG.bankAccount}\` (${ATM_CONFIG.bankName})\n📝 Ghi nội dung CK đúng mã trên!`, { parse_mode: "Markdown" });
+            bot.answerCallbackQuery(query.id, { text: "Đã gửi mã!" });
+        }
+
+        if (action === "atm_balance") {
+            const balance = getBalance(String(chatId));
+            bot.answerCallbackQuery(query.id, { text: `💎 Số dư: ${formatMoney(balance)}`, show_alert: true });
+        }
+
+        if (action === "atm_history") {
+            bot.emit("text", { ...query.message, from: query.from, text: "/lichsu" });
+            bot.answerCallbackQuery(query.id);
+        }
+
         if (action.startsWith("redeem_")) {
             const voucherId = action.replace("redeem_", "");
             const voucher = CONFIG.vouchers.find(v => v.id === voucherId);
@@ -953,7 +1246,7 @@ Gõ /help để xem danh sách lệnh\nGõ /donate để ủng hộ shop 🧡`;
     // ---- Handle plain text (unknown commands) ----
     bot.on("message", (msg) => {
         if (msg.text && msg.text.startsWith("/") && 
-            !["/start", "/points", "/redeem", "/links", "/help", "/admin", "/login", "/addpoints", "/buff", "/stopbuff", "/activate", "/queue", "/addproxy", "/myproxy", "/autobuff", "/stopautobuff", "/donate"].some(c => msg.text.startsWith(c))) {
+            !["/start", "/points", "/redeem", "/links", "/help", "/admin", "/login", "/addpoints", "/buff", "/stopbuff", "/activate", "/queue", "/addproxy", "/myproxy", "/autobuff", "/stopautobuff", "/donate", "/naptien", "/sodu", "/lichsu", "/rutien", "/duyetrut", "/atmstats"].some(c => msg.text.startsWith(c))) {
             bot.sendMessage(msg.chat.id, "❓ Lệnh không hợp lệ. Gõ /help để xem danh sách lệnh.");
         }
     });

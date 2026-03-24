@@ -1,0 +1,13 @@
+{
+  "deposits": [],
+  "pendingCodes": [],
+  "withdrawals": [],
+  "processedTxIds": [],
+  "balances": {},
+  "stats": {
+    "totalDeposits": 0,
+    "totalAmount": 0,
+    "totalFee": 0,
+    "totalWithdrawals": 0
+  }
+}

@@ -7,6 +7,7 @@ import { spawn } from "child_process";
 import { loadAccounts, saveAccounts, loadSettings, saveSettings, runBuffRef, stopCurrentTask } from "./ref.js";
 import { startTelegramBot } from "./telegram-bot.js";
 import { autoBuffAllAccounts, stopAutoBuff, getAutoBuffStatus } from "./auto-buff.js";
+import { getATMStats, getAllDeposits, getAllWithdrawals, getAllBalances, processWithdrawal as processATMWithdrawal } from "./atm-system.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -581,6 +582,31 @@ app.get("/api/families/stats", (req, res) => {
     const totalAdded = families.reduce((s, f) => s + (f.members||[]).filter(m => m.added).length, 0);
     const completeFamilies = families.filter(f => f.members.length > 0 && f.members.every(m => m.added)).length;
     res.json({ totalFamilies, totalMembers, totalAdded, completeFamilies, pct: totalMembers > 0 ? Math.round(totalAdded/totalMembers*100) : 0 });
+});
+
+// ===== ATM SYSTEM API =====
+
+app.get("/api/atm/stats", (req, res) => {
+    res.json(getATMStats());
+});
+
+app.get("/api/atm/deposits", (req, res) => {
+    res.json(getAllDeposits());
+});
+
+app.get("/api/atm/withdrawals", (req, res) => {
+    res.json(getAllWithdrawals());
+});
+
+app.get("/api/atm/balances", (req, res) => {
+    res.json(getAllBalances());
+});
+
+app.post("/api/atm/withdrawals/:id", (req, res) => {
+    const { action, note } = req.body;
+    const result = processATMWithdrawal(req.params.id, action, note || "");
+    if (result.success) res.json(result);
+    else res.status(400).json(result);
 });
 
 const PORT = 3000;
