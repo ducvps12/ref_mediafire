@@ -13,7 +13,7 @@ const __dirname = path.dirname(__filename);
 const ATM_CONFIG = {
     bankAccount: "24488671",
     bankName: "ACB",
-    accountName: "TKT FIRST KHIN (CN) VND",
+    accountName: "MAI XUAN ANH",
     apiToken: "ec4f8aeb9d87bc0ffa48f709365313d1",
     apiUrl: "https://api.sieuthicode.net/historyapiacb",
     feePercent: 10,          // 10% phí/giao dịch

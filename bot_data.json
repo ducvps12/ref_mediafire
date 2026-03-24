@@ -74,7 +74,7 @@
       "chatId": "1361981692",
       "username": "oshioxi1101",
       "firstName": "Oshi",
-      "points": 15,
+      "points": 16,
       "proxy": "118.70.171.107:19028:nemark:quanghacute1",
       "referrals": [
         {
@@ -172,6 +172,12 @@
           "username": "nong2k",
           "name": "Nong",
           "date": "2026-03-24T16:32:15.376Z"
+        },
+        {
+          "userId": "6072481570",
+          "username": "ad_s2code_team",
+          "name": "𝕊𝟚 ℂ𝕆𝔻𝔼 𝕋𝔼𝔸𝕄",
+          "date": "2026-03-24T16:41:55.732Z"
         }
       ],
       "referredBy": null,
@@ -303,11 +309,31 @@
       "referrals": [],
       "referredBy": "1361981692",
       "joinedAt": "2026-03-24T16:30:47.108Z"
+    },
+    "6560155211": {
+      "chatId": "6560155211",
+      "username": "",
+      "firstName": "Anh",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": null,
+      "joinedAt": "2026-03-24T16:40:23.809Z"
+    },
+    "6072481570": {
+      "chatId": "6072481570",
+      "username": "ad_s2code_team",
+      "firstName": "𝕊𝟚 ℂ𝕆𝔻𝔼 𝕋𝔼𝔸𝕄",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:41:55.732Z"
     }
   },
   "redemptions": [],
   "stats": {
-    "totalReferrals": 17,
+    "totalReferrals": 18,
     "totalRedemptions": 0
   }
 }

@@ -865,39 +865,42 @@ Gõ /help để xem danh sách lệnh\nGõ /donate để ủng hộ shop 🧡`;
         const chatId = msg.chat.id;
         const deposit = createDepositCode(String(chatId), msg.from.username || "", msg.from.first_name || "");
 
-        bot.sendMessage(chatId,
-            `🏧 *NẠP TIỀN TỰ ĐỘNG — Auto ATM*\n\n` +
-            `━━━━━━━━━━━━━━━━━━\n` +
-            `🏦 *Thông tin chuyển khoản:*\n\n` +
-            `   Ngân hàng: *${ATM_CONFIG.bankName}*\n` +
-            `   Số tài khoản: *${ATM_CONFIG.bankAccount}*\n` +
-            `   Chủ TK: *${ATM_CONFIG.accountName}*\n\n` +
-            `📝 *Nội dung CK (BẮT BUỘC):*\n` +
-            `   \`${deposit.code}\`\n\n` +
-            `━━━━━━━━━━━━━━━━━━\n` +
-            `💸 *Phí dịch vụ:* ${ATM_CONFIG.feePercent}%/giao dịch\n` +
-            `💰 *Tối thiểu:* ${formatMoney(ATM_CONFIG.minDeposit)}\n` +
-            `💰 *Tối đa:* ${formatMoney(ATM_CONFIG.maxDeposit)}\n\n` +
-            `⏰ *Mã hết hạn sau:* 30 phút\n` +
-            `🔄 Bot tự động kiểm tra mỗi 30 giây\n\n` +
-            `━━━━━━━━━━━━━━━━━━\n` +
-            `⚠️ *LƯU Ý QUAN TRỌNG:*\n` +
-            `• Ghi đúng nội dung CK: \`${deposit.code}\`\n` +
-            `• Ghi sai → không nhận được tiền!\n` +
-            `• Bot sẽ tự thông báo khi nhận được tiền\n\n` +
-            `VD: Chuyển 100,000đ\n` +
-            `→ Phí 10%: 10,000đ\n` +
-            `→ Thực nhận: *90,000đ*`,
-            {
-                parse_mode: "Markdown",
-                reply_markup: {
-                    inline_keyboard: [
-                        [{ text: `📋 Copy mã: ${deposit.code}`, callback_data: `copy_atm_${deposit.code}` }],
-                        [{ text: "💎 Xem số dư", callback_data: "atm_balance" }, { text: "📜 Lịch sử GD", callback_data: "atm_history" }]
-                    ]
-                }
+        // Generate VietQR URL
+        const qrUrl = `https://img.vietqr.io/image/ACB-${ATM_CONFIG.bankAccount}-compact2.png?amount=0&addInfo=${encodeURIComponent(deposit.code)}&accountName=${encodeURIComponent(ATM_CONFIG.accountName)}`;
+
+        // Send QR image first
+        bot.sendPhoto(chatId, qrUrl, {
+            caption:
+                `🏧 *NẠP TIỀN TỰ ĐỘNG — Auto ATM*\n\n` +
+                `Quét mã QR hoặc chuyển khoản thủ công:\n\n` +
+                `🏦 Ngân hàng: *${ATM_CONFIG.bankName}*\n` +
+                `💳 STK: \`${ATM_CONFIG.bankAccount}\`\n` +
+                `👤 Chủ TK: *${ATM_CONFIG.accountName}*\n` +
+                `📝 Nội dung CK: \`${deposit.code}\`\n\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `💸 Phí: *${ATM_CONFIG.feePercent}%* | Tối thiểu: *${formatMoney(ATM_CONFIG.minDeposit)}*\n` +
+                `⏰ Mã hết hạn sau *30 phút*\n` +
+                `🔄 Bot tự động xác nhận sau 30 giây\n\n` +
+                `⚠️ *Ghi đúng nội dung:* \`${deposit.code}\`\n` +
+                `Ghi sai → không nhận được tiền!`,
+            parse_mode: "Markdown",
+            reply_markup: {
+                inline_keyboard: [
+                    [{ text: `📋 Copy mã: ${deposit.code}`, callback_data: `copy_atm_${deposit.code}` }],
+                    [{ text: "💎 Xem số dư", callback_data: "atm_balance" }, { text: "📜 Lịch sử GD", callback_data: "atm_history" }]
+                ]
             }
-        );
+        }).catch(err => {
+            // Fallback if QR image fails — send text only
+            bot.sendMessage(chatId,
+                `🏧 *NẠP TIỀN TỰ ĐỘNG*\n\n` +
+                `🏦 *${ATM_CONFIG.bankName}* | STK: \`${ATM_CONFIG.bankAccount}\`\n` +
+                `👤 Chủ TK: *${ATM_CONFIG.accountName}*\n` +
+                `📝 Nội dung CK: \`${deposit.code}\`\n\n` +
+                `💸 Phí: ${ATM_CONFIG.feePercent}% | ⏰ Hết hạn: 30 phút`,
+                { parse_mode: "Markdown" }
+            );
+        });
     });
 
     // ---- /sodu ----
