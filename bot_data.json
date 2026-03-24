@@ -1,0 +1,249 @@
+{
+  "users": {
+    "683515095": {
+      "chatId": "683515095",
+      "username": "huynhthang",
+      "firstName": "Huynh",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:01:59.435Z"
+    },
+    "809119229": {
+      "chatId": "809119229",
+      "username": "namduong187",
+      "firstName": "Nam",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:11:04.405Z"
+    },
+    "962293114": {
+      "chatId": "962293114",
+      "username": "akaito37",
+      "firstName": "Akaito",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:14:21.813Z"
+    },
+    "1045723146": {
+      "chatId": "1045723146",
+      "username": "DauBo",
+      "firstName": "Đậu",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:05:20.235Z"
+    },
+    "1146623635": {
+      "chatId": "1146623635",
+      "username": "EVNNPC",
+      "firstName": "liminghieu",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": null,
+      "joinedAt": "2026-03-24T16:12:50.052Z"
+    },
+    "1361981692": {
+      "chatId": "1361981692",
+      "username": "oshioxi1101",
+      "firstName": "Oshi",
+      "points": 11,
+      "proxy": "118.70.171.107:19028:nemark:quanghacute1",
+      "referrals": [
+        {
+          "userId": "5978899674",
+          "username": "oshioxi",
+          "name": "Alexander 🙂‍↕️",
+          "date": "2026-03-24T15:54:40.289Z"
+        },
+        {
+          "userId": "683515095",
+          "username": "huynhthang",
+          "name": "Huynh",
+          "date": "2026-03-24T16:01:59.435Z"
+        },
+        {
+          "userId": "2007171958",
+          "username": "JackieVien",
+          "name": "Jackie Viên",
+          "date": "2026-03-24T16:02:36.120Z"
+        },
+        {
+          "userId": "1816668880",
+          "username": "anhmiten",
+          "name": "Anh",
+          "date": "2026-03-24T16:04:53.850Z"
+        },
+        {
+          "userId": "1045723146",
+          "username": "DauBo",
+          "name": "Đậu",
+          "date": "2026-03-24T16:05:20.236Z"
+        },
+        {
+          "userId": "1514716202",
+          "username": "kean1404",
+          "name": "Kean",
+          "date": "2026-03-24T16:06:29.893Z"
+        },
+        {
+          "userId": "809119229",
+          "username": "namduong187",
+          "name": "Nam",
+          "date": "2026-03-24T16:11:04.405Z"
+        },
+        {
+          "userId": "962293114",
+          "username": "akaito37",
+          "name": "Akaito",
+          "date": "2026-03-24T16:14:21.813Z"
+        },
+        {
+          "userId": "1870006730",
+          "username": "vanqui_89",
+          "name": "Quí",
+          "date": "2026-03-24T16:14:22.341Z"
+        },
+        {
+          "userId": "1818218965",
+          "username": "atnl1102",
+          "name": "๛ATN父L父NTA๛",
+          "date": "2026-03-24T16:14:49.485Z"
+        },
+        {
+          "userId": "5923321262",
+          "username": "",
+          "name": "Tuan",
+          "date": "2026-03-24T16:19:38.285Z"
+        },
+        {
+          "userId": "5751500418",
+          "username": "lithamburger",
+          "name": "Mint",
+          "date": "2026-03-24T16:22:27.085Z"
+        }
+      ],
+      "referredBy": null,
+      "joinedAt": "2026-03-24T10:30:37.320Z"
+    },
+    "1514716202": {
+      "chatId": "1514716202",
+      "username": "kean1404",
+      "firstName": "Kean",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:06:29.893Z"
+    },
+    "1816668880": {
+      "chatId": "1816668880",
+      "username": "anhmiten",
+      "firstName": "Anh",
+      "points": 1,
+      "proxy": "",
+      "referrals": [
+        {
+          "userId": "7788104053",
+          "username": "",
+          "name": "😗",
+          "date": "2026-03-24T16:11:02.562Z"
+        }
+      ],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:04:53.850Z"
+    },
+    "1818218965": {
+      "chatId": "1818218965",
+      "username": "atnl1102",
+      "firstName": "๛ATN父L父NTA๛",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:14:49.485Z"
+    },
+    "1870006730": {
+      "chatId": "1870006730",
+      "username": "vanqui_89",
+      "firstName": "Quí",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:14:22.341Z"
+    },
+    "2007171958": {
+      "chatId": "2007171958",
+      "username": "JackieVien",
+      "firstName": "Jackie Viên",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:02:36.120Z"
+    },
+    "6528824512": {
+      "chatId": "6528824512",
+      "username": "Tinachan007",
+      "firstName": "Hỗ trợ",
+      "points": 5,
+      "referrals": [],
+      "referredBy": null,
+      "joinedAt": "2026-03-24T08:35:00.343Z",
+      "proxy": "118.70.171.107:19028:nemark:quanghacute1"
+    },
+    "5978899674": {
+      "chatId": "5978899674",
+      "username": "oshioxi",
+      "firstName": "Alexander 🙂‍↕️",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T15:54:40.289Z"
+    },
+    "7788104053": {
+      "chatId": "7788104053",
+      "username": "",
+      "firstName": "😗",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1816668880",
+      "joinedAt": "2026-03-24T16:11:02.562Z"
+    },
+    "5923321262": {
+      "chatId": "5923321262",
+      "username": "",
+      "firstName": "Tuan",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:19:38.285Z"
+    },
+    "5751500418": {
+      "chatId": "5751500418",
+      "username": "lithamburger",
+      "firstName": "Mint",
+      "points": 0,
+      "proxy": "",
+      "referrals": [],
+      "referredBy": "1361981692",
+      "joinedAt": "2026-03-24T16:22:27.085Z"
+    }
+  },
+  "redemptions": [],
+  "stats": {
+    "totalReferrals": 13,
+    "totalRedemptions": 0
+  }
+}
